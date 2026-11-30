@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fix Grammar settings</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/icon128.png" alt="" width="56" height="56">
+      <div>
+        <h1>Fix Grammar</h1>
+        <p class="sub">Fix your English, or make a whole message professional, in any text box.</p>
+      </div>
+    </header>
+
+    <section>
+      <h2><span class="num">1</span> Your free Google Gemini key</h2>
+      <p>Click <b>Get free key</b>, sign in with your Google account and click <b>Create API key</b>.
+        Copy the key, paste it below and click <b>Save &amp; test</b>. No card needed.</p>
+      <div class="row">
+        <a class="button secondary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get free key ↗</a>
+      </div>
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="Paste your API key here" autocomplete="off" spellcheck="false">
+        <button id="toggleKey" class="secondary" type="button">Show</button>
+      </div>
+      <div class="row">
+        <button id="saveKey" type="button">Save &amp; test</button>
+        <button id="speedTest" class="secondary" type="button">Test speed</button>
+      </div>
+      <p id="keyStatus" class="status" hidden></p>
+      <pre id="speedResult" class="status mono" hidden></pre>
+    </section>
+
+    <section>
+      <h2><span class="num">2</span> Preferences</h2>
+      <fieldset>
+        <legend>English style</legend>
+        <label><input type="radio" name="english" value="US"> American (color)</label>
+        <label><input type="radio" name="english" value="UK"> British (colour)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Default mode</legend>
+        <label><input type="radio" name="mode" value="FIX"> Fix mistakes (keeps your wording)</label>
+        <label><input type="radio" name="mode" value="PROFESSIONAL"> Make professional</label>
+      </fieldset>
+      <label class="check"><input id="showButton" type="checkbox"> Show the blue ✓ button in text boxes</label>
+      <p class="hint">Turned off? You can still use right-click → <b>Fix Grammar</b> or <kbd>Alt</kbd>+<kbd>G</kbd>.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">3</span> Try it</h2>
+      <p>Click in the box below. A blue ✓ appears in its corner. Click it, check the highlighted
+        changes, then click <b>Replace</b>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</p>
+      <textarea id="tryBox" rows="4">hi john, i has send you the invoice yesterday. please let me know if their is any issue, i will happy to help.
+
+best regards</textarea>
+    </section>
+
+    <section>
+      <h2>How to use it anywhere</h2>
+      <ul>
+        <li><b>Floating button:</b> click in any text box (Gmail, Facebook, LinkedIn, WhatsApp Web…) and click the blue ✓ in its corner. It fixes the selected text, or the whole message if nothing is selected.</li>
+        <li><b>Right-click:</b> select text, right-click, then click <b>Fix Grammar</b>.</li>
+        <li><b>Keyboard:</b> press <kbd>Alt</kbd>+<kbd>G</kbd>. Change it at <code>chrome://extensions/shortcuts</code>.</li>
+        <li>In the card: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> replaces, <kbd>Esc</kbd> closes. You can also edit the result before replacing.</li>
+        <li>Gmail replies: quoted earlier emails are left untouched when fixing the whole message.</li>
+      </ul>
+      <p class="hint">Privacy: text is only sent when you click the ✓ (or use the menu or shortcut), and only to Google Gemini or LanguageTool to be corrected. Your key stays in this browser. On Gemini's free tier, Google may use submitted text to improve its products.</p>
+    </section>
+
+    <footer id="version"></footer>
+  </main>
+
+  <script src="options.js"></script>
+  <!-- The same in-page script used on websites, so "Try it" works exactly like the real thing. -->
+  <script src="lib/textdiff.js"></script>
+  <script src="content.js"></script>
+</body>
+</html>

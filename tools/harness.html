@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fix Grammar test harness</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  textarea, .editor { width: 100%; min-height: 110px; border: 1px solid #bbb; border-radius: 8px; padding: 10px; font: inherit; box-sizing: border-box; }
+  .editor { outline: none; }
+  .gmail_quote { color: #777; border-left: 2px solid #ccc; padding-left: 8px; }
+  h2 { font-size: 16px; margin-top: 28px; }
+</style>
+<script>
+  // Minimal stand-in for the Chrome extension APIs used by content.js.
+  // "correct" fakes Gemini with a few fixed replacements so the UI can be exercised offline.
+  const store = { showButton: true, mode: "FIX" };
+  window.__calls = [];
+  function fakeCorrect(text, mode) {
+    let t = text
+      .replace(/\bi has send\b/g, "I sent")
+      .replace(/\btheir is\b/g, "there is")
+      .replace(/\bi will happy\b/g, "I will be happy")
+      .replace(/^hi john/gm, "Hi John")
+      .replace(/(^|\. )please/g, (m, p) => p + "Please")
+      .replace(/^best regards/gm, "Best regards");
+    if (mode === "PROFESSIONAL") t = t.replace(/^Hi John/m, "Dear John");
+    return t;
+  }
+  window.chrome = {
+    runtime: {
+      id: "test",
+      getManifest: () => ({ version: "test" }),
+      onMessage: { addListener: (fn) => (window.__onMessage = fn) },
+      sendMessage: async (msg) => {
+        window.__calls.push(msg);
+        await new Promise((r) => setTimeout(r, 300));
+        if (msg.type === "correct") return { ok: true, text: fakeCorrect(msg.text, msg.mode), engine: "Fake engine" };
+        return { ok: false, error: "not supported in harness" };
+      },
+    },
+    storage: {
+      local: {
+        get: async (d) => ({ ...d, ...store }),
+        set: async (o) => Object.assign(store, o),
+      },
+      onChanged: { addListener: () => {} },
+    },
+  };
+</script>
+</head>
+<body>
+  <h1>Fix Grammar harness</h1>
+  <h2>Textarea</h2>
+  <textarea id="ta">hi john, i has send you the invoice yesterday. please let me know if their is any issue, i will happy to help.
+
+best regards</textarea>
+
+  <h2>Rich editor (Gmail-style reply with quote)</h2>
+  <div id="ed" class="editor" contenteditable="true"><div>hi john, i has send you the invoice yesterday.</div><div>please let me know if their is any issue.</div><div><br></div><div>best regards</div><div class="gmail_quote">On Mon, John wrote:<br>i has send it before</div></div>
+
+  <h2>Editor that handles paste itself (like Facebook/LinkedIn)</h2>
+  <div id="lex" class="editor" contenteditable="true">i will happy to help, their is no problem.</div>
+
+  <script>
+    // Simulates a framework editor: it intercepts paste and inserts the text itself.
+    document.getElementById("lex").addEventListener("paste", (e) => {
+      e.preventDefault();
+      const text = e.clipboardData.getData("text/plain");
+      window.__lexPasted = text;
+      document.execCommand("insertText", false, text);
+    });
+  </script>
+  <script src="../extension/lib/textdiff.js"></script>
+  <script src="../extension/content.js"></script>
+</body>
+</html>

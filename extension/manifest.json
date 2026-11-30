@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Fix Grammar",
+  "short_name": "Fix Grammar",
+  "version": "1.0.0",
+  "description": "Fix grammar or make a whole message professional in any text box, with one click. By Asterdino.",
+  "author": "Asterdino",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Fix Grammar settings",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "contextMenus", "clipboardWrite"],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.languagetool.org/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["lib/textdiff.js", "content.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "fix-grammar": {
+      "suggested_key": {
+        "default": "Alt+G",
+        "mac": "Alt+G"
+      },
+      "description": "Fix the selected text, or the whole text box"
+    }
+  }
+}

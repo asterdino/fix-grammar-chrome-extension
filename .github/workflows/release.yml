@@ -1,0 +1,53 @@
+name: Test and package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run tests
+        run: node --test tests/
+
+      - name: Check scripts and manifest
+        run: |
+          for f in extension/*.js extension/lib/*.js; do node --check "$f"; done
+          node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json','utf8'))"
+
+      - name: Package the extension
+        run: |
+          VERSION=$(node -p "require('./extension/manifest.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          (cd extension && zip -r -q ../fix-grammar-extension.zip .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fix-grammar-extension-${{ env.VERSION }}
+          path: fix-grammar-extension.zip
+
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest fix-grammar-extension.zip \
+            --title "Fix Grammar for Chrome v${VERSION} (build ${{ github.run_number }})" \
+            --notes "Download **fix-grammar-extension.zip**, unzip it, then load the folder at chrome://extensions (Developer mode → Load unpacked). See the README for details." \
+            --target "${{ github.sha }}" \
+            --latest
