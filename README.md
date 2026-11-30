@@ -106,7 +106,7 @@ is fixed.
   - **If both fail:** the fix is copied to the clipboard.
 - **`extension/lib/`:** prompts, the word-level diff used for highlighting, output cleanup and
   LanguageTool fix application. It's shared with the tests.
-- **Tests:** `node --test tests/`. `tools/harness.html` is a manual test page that imitates the
+- **Tests:** `node --test "tests/*.test.js"`. `tools/harness.html` is a manual test page that imitates the
   Chrome APIs. Serve the repo root with any static server and open `/tools/harness.html`.
 - **Icons:** `python tools/make_icons.py extension/icons` (needs Pillow).
 - **Releases:** every push to `main` runs the tests and publishes `fix-grammar-extension.zip` as
