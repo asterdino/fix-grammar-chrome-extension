@@ -89,6 +89,15 @@
       font: inherit; font-weight: 550; cursor: pointer;
     }
     .mode[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .mode .caret { display: inline-block; margin-left: 3px; font-size: 10px; transition: transform .15s ease; }
+    .mode[aria-expanded="true"] .caret { transform: rotate(180deg); }
+    .tones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: -2px; }
+    .tone {
+      border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px;
+      padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+    }
+    .tone:hover { border-color: var(--blue); }
+    .tone[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
 
     .result {
       max-height: min(320px, 45vh); overflow: auto; white-space: pre-wrap; word-wrap: break-word;
@@ -139,6 +148,11 @@
         <div class="modes">
           <button class="mode" type="button" data-mode="FIX">Fix mistakes</button>
           <button class="mode" type="button" data-mode="PROFESSIONAL">Make professional</button>
+          <button class="mode toneToggle" type="button" aria-expanded="false"><span class="toneLabel">Change tone</span><span class="caret">▾</span></button>
+        </div>
+        <div class="tones" hidden>
+          <button class="tone" type="button" data-mode="FRIENDLY">Friendlier</button>
+          <button class="tone" type="button" data-mode="SHORTER">Shorter</button>
         </div>
         <div class="loading"><div class="spin"></div><span class="loadingText">Checking your text…</span></div>
         <div class="result" contenteditable="plaintext-only" spellcheck="false" hidden></div>
@@ -159,7 +173,11 @@
   const ui = {
     btn: $(".btn"),
     card: $(".card"),
-    modes: [...shadow.querySelectorAll(".mode")],
+    modes: [...shadow.querySelectorAll(".mode[data-mode]")],
+    toneToggle: $(".toneToggle"),
+    toneLabel: $(".toneLabel"),
+    tones: $(".tones"),
+    toneButtons: [...shadow.querySelectorAll(".tone")],
     loading: $(".loading"),
     loadingText: $(".loadingText"),
     result: $(".result"),
@@ -177,7 +195,7 @@
   }
 
   // Keep the page's focus and text selection when our buttons are pressed.
-  for (const el of [ui.btn, ...ui.modes, $(".x"), $(".cancel"), ui.retry, ui.copy, ui.replace]) {
+  for (const el of shadow.querySelectorAll("button")) {
     el.addEventListener("mousedown", (e) => e.preventDefault());
   }
 
@@ -396,8 +414,11 @@
   // The card
   // -------------------------------------------------------------------------------------------
 
+  const MODES = ["FIX", "PROFESSIONAL", "FRIENDLY", "SHORTER"];
+  const TONES = ["FRIENDLY", "SHORTER"]; // shown under "Change tone"
   let target = null;
   let mode = "FIX";
+  let tonesOpen = false;
   let cache = {};
   let requestId = 0;
   let edited = false;
@@ -423,7 +444,8 @@
     }
     target = t;
     cache = {};
-    mode = settings.mode === "PROFESSIONAL" ? "PROFESSIONAL" : "FIX";
+    mode = MODES.includes(settings.mode) ? settings.mode : "FIX";
+    tonesOpen = TONES.includes(mode);
     ui.replace.hidden = t.kind === "readonly";
     ui.hint.hidden = t.kind === "readonly";
     openCard();
@@ -471,16 +493,34 @@
 
   function setModeButtons() {
     for (const b of ui.modes) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    const isTone = TONES.includes(mode);
+    const toneName = isTone ? ui.toneButtons.find((b) => b.dataset.mode === mode).textContent : "";
+    ui.toneToggle.setAttribute("aria-pressed", String(isTone));
+    ui.toneToggle.setAttribute("aria-expanded", String(tonesOpen));
+    ui.toneLabel.textContent = isTone ? `Tone: ${toneName}` : "Change tone";
+    ui.tones.hidden = !tonesOpen;
+    for (const b of ui.toneButtons) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   }
 
-  for (const b of ui.modes) {
+  function selectMode(next) {
+    if (mode === next) return;
+    mode = next;
+    chrome.storage.local.set({ mode }).catch(() => {});
+    run();
+  }
+
+  for (const b of [...ui.modes, ...ui.toneButtons]) {
     b.addEventListener("click", () => {
-      if (mode === b.dataset.mode) return;
-      mode = b.dataset.mode;
-      chrome.storage.local.set({ mode }).catch(() => {});
-      run();
+      if (!TONES.includes(b.dataset.mode)) tonesOpen = false;
+      selectMode(b.dataset.mode);
+      setModeButtons();
     });
   }
+  ui.toneToggle.addEventListener("click", () => {
+    tonesOpen = !tonesOpen;
+    setModeButtons();
+    positionCard();
+  });
 
   function run() {
     setModeButtons();

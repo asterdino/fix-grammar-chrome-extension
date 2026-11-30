@@ -24,6 +24,8 @@
       .replace(/(^|\. )please/g, (m, p) => p + "Please")
       .replace(/^best regards/gm, "Best regards");
     if (mode === "PROFESSIONAL") t = t.replace(/^Hi John/m, "Dear John");
+    if (mode === "FRIENDLY") t = t.replace(/^Hi John,/m, "Hey John, hope you're well!");
+    if (mode === "SHORTER") t = "Hi John, I sent the invoice yesterday. Let me know of any issues.\n\nBest regards";
     return t;
   }
   window.chrome = {

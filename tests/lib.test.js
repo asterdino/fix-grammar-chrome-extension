@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { tokenize, changedRanges } = require("../extension/lib/textdiff.js");
 const { cleanOutput } = require("../extension/lib/cleaner.js");
 const { applyFixes } = require("../extension/lib/replacements.js");
-const { systemPrompt, userPrompt } = require("../extension/lib/prompts.js");
+const { systemPrompt, userPrompt, normalizeMode, MODES } = require("../extension/lib/prompts.js");
 
 const changed = (a, b) => changedRanges(a, b).map((r) => b.slice(r.start, r.end));
 
@@ -88,4 +88,25 @@ test("prompts include mode, English variant and text tags", () => {
   assert.match(systemPrompt("FIX", "UK"), /proofreader[\s\S]*British English/);
   assert.match(systemPrompt("PROFESSIONAL", "US"), /business-writing[\s\S]*American English/);
   assert.equal(userPrompt("hi"), "<text>\nhi\n</text>");
+});
+
+test("tone prompts: friendlier and shorter", () => {
+  const friendly = systemPrompt("FRIENDLY", "US");
+  assert.match(friendly, /friendlier/);
+  assert.match(friendly, /do not add emojis/);
+  assert.match(friendly, /Keep the same paragraph breaks/);
+  const shorter = systemPrompt("SHORTER", "UK");
+  assert.match(shorter, /noticeably shorter/);
+  assert.match(shorter, /may merge or remove paragraphs/);
+  assert.doesNotMatch(shorter, /Keep the same paragraph breaks/);
+  assert.match(shorter, /British English/);
+});
+
+test("every mode has its own prompt; unknown modes fall back to FIX", () => {
+  const prompts = MODES.map((m) => systemPrompt(m, "US"));
+  assert.equal(new Set(prompts).size, MODES.length);
+  assert.equal(normalizeMode("SHORTER"), "SHORTER");
+  assert.equal(normalizeMode("nonsense"), "FIX");
+  assert.equal(normalizeMode(undefined), "FIX");
+  assert.equal(systemPrompt("nonsense", "US"), systemPrompt("FIX", "US"));
 });

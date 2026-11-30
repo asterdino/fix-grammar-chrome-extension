@@ -200,7 +200,7 @@ async function correct(text, mode) {
     const fixed = await languageToolCorrect(text, settings.english);
     const note =
       `${problem} Used the basic checker instead` +
-      (mode === "PROFESSIONAL" ? " — it fixes mistakes but can't rewrite." : ".");
+      (mode !== "FIX" ? " — it fixes mistakes but can't rewrite or change the tone." : ".");
     return { text: fixed, engine: "LanguageTool", note };
   } catch (e) {
     throw new Error([problem, `The backup checker ${e.message || "failed."}`].filter(Boolean).join(" "));
@@ -257,7 +257,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   };
   switch (msg && msg.type) {
     case "correct":
-      return reply(correct(String(msg.text || ""), msg.mode === "PROFESSIONAL" ? "PROFESSIONAL" : "FIX"));
+      return reply(correct(String(msg.text || ""), FGPrompts.normalizeMode(msg.mode)));
     case "testKey":
       return reply(testKey(String(msg.apiKey || "").trim()));
     case "speedTest":

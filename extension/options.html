@@ -47,7 +47,10 @@
         <legend>Default mode</legend>
         <label><input type="radio" name="mode" value="FIX"> Fix mistakes (keeps your wording)</label>
         <label><input type="radio" name="mode" value="PROFESSIONAL"> Make professional</label>
+        <label><input type="radio" name="mode" value="FRIENDLY"> Change tone: Friendlier</label>
+        <label><input type="radio" name="mode" value="SHORTER"> Change tone: Shorter</label>
       </fieldset>
+      <p class="hint">The card remembers the last option you used, so this changes as you switch.</p>
       <label class="check"><input id="showButton" type="checkbox"> Show the blue ✓ button in text boxes</label>
       <p class="hint">Turned off? You can still use right-click → <b>Fix Grammar</b> or <kbd>Alt</kbd>+<kbd>G</kbd>.</p>
     </section>
@@ -67,7 +70,7 @@ best regards</textarea>
         <li><b>Floating button:</b> click in any text box (Gmail, Facebook, LinkedIn, WhatsApp Web…) and click the blue ✓ in its corner. It fixes the selected text, or the whole message if nothing is selected.</li>
         <li><b>Right-click:</b> select text, right-click, then click <b>Fix Grammar</b>.</li>
         <li><b>Keyboard:</b> press <kbd>Alt</kbd>+<kbd>G</kbd>. Change it at <code>chrome://extensions/shortcuts</code>.</li>
-        <li>In the card: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> replaces, <kbd>Esc</kbd> closes. You can also edit the result before replacing.</li>
+        <li>In the card: choose <b>Fix mistakes</b>, <b>Make professional</b>, or <b>Change tone</b> → <b>Friendlier</b> / <b>Shorter</b>. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> replaces, <kbd>Esc</kbd> closes. You can also edit the result before replacing.</li>
         <li>Gmail replies: quoted earlier emails are left untouched when fixing the whole message.</li>
       </ul>
       <p class="hint">Privacy: text is only sent when you click the ✓ (or use the menu or shortcut), and only to Google Gemini or LanguageTool to be corrected. Your key stays in this browser. On Gemini's free tier, Google may use submitted text to improve its products.</p>

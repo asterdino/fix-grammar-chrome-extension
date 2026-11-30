@@ -20,6 +20,9 @@
 - **Two modes:**
   - **Fix mistakes:** corrects grammar, spelling and punctuation and keeps your own wording.
   - **Make professional:** polishes the text into a clear, polite reply for a client.
+  - **Change tone:**
+    - **Friendlier:** warmer and more approachable, without gushing or emojis.
+    - **Shorter:** about half the length, keeping every fact, request and date.
 - **Changes highlighted.** Review them, edit if you like, then click **Replace**.
 - **Undo works.** Press **Ctrl+Z** after a Replace to get your original text back.
 - **Gmail-aware.** When fixing a whole reply, the quoted earlier emails are left untouched.
@@ -66,7 +69,7 @@ in the toolbar.
 | Right-click | Select text, right-click, then **Fix Grammar**. |
 | Keyboard | **Alt+G**. Change it at `chrome://extensions/shortcuts`. |
 
-In the card: **Ctrl+Enter** replaces, **Esc** closes. If nothing is selected, the whole message
+In the card, pick **Fix mistakes**, **Make professional**, or **Change tone ▾**, then **Friendlier** or **Shorter**. The card remembers your last choice. **Ctrl+Enter** replaces, **Esc** closes. If nothing is selected, the whole message
 is fixed.
 
 ## Troubleshooting
