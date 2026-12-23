@@ -5,7 +5,7 @@
 <h1 align="center">Fix Grammar for Chrome</h1>
 
 <p align="center">
-  Fix your English, make a message professional, or change its tone, in any text box, with one click.<br>
+  Underlines mistakes as you type, and rewrites rough English into a message you'd be happy to send.<br>
   By Asterdino. Companion to the <a href="https://github.com/asterdino/fix-grammar-android">Fix Grammar Android app</a>.
 </p>
 
@@ -17,25 +17,29 @@
 
 ## Features
 
-- **Whole paragraphs at once.** It fixes the whole message (or just your selection) in one go,
-  not one suggestion at a time.
-- **Floating ✓ button.** A small blue button appears in the corner of the text box you're
-  typing in: Gmail, Outlook, Facebook, LinkedIn, WhatsApp Web, X, ChatGPT and anywhere else.
-- **Four ways to improve your text:**
+- **Red lines while you type.** Spelling, articles, verb forms and similar mistakes get a red
+  line. Point at it and click the right word. This runs on your computer: no key, no limit,
+  nothing is sent anywhere.
+- **Rewrite.** One click gives you two versions of the whole message, properly restructured and
+  not just corrected:
 
-  | Option | What it does |
+  | Version | How it sounds |
   |---|---|
-  | **Fix mistakes** | Corrects grammar, spelling and punctuation. Keeps your own wording and tone. |
-  | **Make professional** | Rewrites into a clear, polite, confident reply for a client. |
-  | **Change tone → Friendlier** | Warmer and more approachable, still suitable for clients. No gushing, no emojis. |
-  | **Change tone → Shorter** | About half the length. Keeps every fact, request, name, number and date, plus your greeting and sign-off. |
+  | **Natural** | How a friendly native speaker would type it in a chat. |
+  | **Professional** | Polished and courteous, for an important client or an email. |
+  | **Fix only** | Your own wording with only the mistakes corrected, changes highlighted. |
 
-  Every option also fixes grammar and spelling.
-- **Changes highlighted.** Review them, edit if you like, then click **Replace**.
-- **Undo works.** Press **Ctrl+Z** after a Replace to get your original text back.
-- **Gmail-aware.** When fixing a whole reply, the quoted earlier emails are left untouched.
-- **Three ways to open it:** the ✓ button, **right-click → Fix Grammar**, or **Alt+G**.
-- **Free:** uses Google Gemini's free tier, with LanguageTool as an automatic backup.
+- **Say how it should sound.** Type "softer" or "add a thank you" in English, Bangla or
+  Banglish, or click **Shorter**, **Friendlier** or **Another version**. You can go back to
+  earlier versions.
+- **Banglish and Bangla work too.** Write the message that way and Rewrite turns it into English.
+- **A small bar above the text box.** It follows the box when it moves or grows, and looks for a
+  spot where it doesn't cover a button.
+- **Fast.** The text appears while it's being written. If one AI model is slow or has reached its
+  limit, the next one takes over.
+- **Undo works.** Press **Ctrl+Z** to get your original text back.
+- **Gmail-aware.** Quoted earlier emails are never checked or changed.
+- **Free:** Gemini Helium, then GPT-OSS 120B on Groq, then Gemini Flash-Lite.
 - **Light and dark mode**, and British or American English.
 
 ## Install (about 2 minutes)
@@ -69,87 +73,86 @@ Your key and settings are kept.
 ## Setup
 
 The settings page opens automatically after installing. You can also click the Fix Grammar icon
-in the toolbar.
+in the toolbar. The red lines work right away; **Rewrite** needs a free key.
 
-1. Click **Get free key**, sign in with Google and click **Create API key**. No card needed.
-2. Paste the key and click **Save & test**. It should say **✓ Key works**.
-3. Choose **American** or **British** English.
-4. Choose your default option (*Fix mistakes*, *Make professional*, *Friendlier* or *Shorter*).
-5. Try it in the **Try it** box on the same page.
-
-The same free key also works in the Android app.
+1. **Gemini key (needed).** Click **Get a free Gemini key**, sign in with Google, click
+   **Create API key**, paste it and click **Save and test**.
+2. **Groq key (recommended).** Google doesn't say how many free Gemini Helium requests you get a
+   day. When they run out, Groq adds 100 more. Click **Get a free Groq key**, paste it and click
+   **Save and test**.
+3. Try it in the **Try it** box. **Compare the models** shows what each model writes for the same
+   text, and how fast.
 
 ## Using it
 
-| Way | How |
+| To | Do this |
 |---|---|
-| ✓ button | Click in a text box, then click the blue ✓ in its corner. |
-| Right-click | Select text, right-click, then **Fix Grammar**. |
-| Keyboard | **Alt+G**. Change it at `chrome://extensions/shortcuts`. |
+| Fix one word | Point at its red line and click the right word. **Ignore** stops underlining that word. |
+| See the next mistake | Click the red number in the bar. |
+| Rewrite the message | Click **Rewrite** in the bar, press **Alt+G**, or right-click → **Rewrite with Fix Grammar**. |
+| Rewrite only a part | Select it first. |
+| Put the new text in the box | Click **Replace** or press **Ctrl+Enter**. You can edit the text in the card first. |
+| Close the card | **Esc** |
 
-If you've selected part of the text, only that part is changed. Otherwise the whole message is.
-
-**In the card:**
-
-1. Pick **Fix mistakes** or **Make professional**, or click **Change tone ▾** and then
-   **Friendlier** or **Shorter**. The tab shows the tone you picked, e.g. *Tone: Shorter*.
-2. Check the highlighted changes. You can click into the text to edit it.
-3. Click **Replace** (or press **Ctrl+Enter**). **Copy** copies the result instead; **Esc** closes.
-
-The card remembers the last option you used. Switching between options you've already tried is
-instant, with no new request.
+The card opens with the version you used last. Change the shortcut at
+`chrome://extensions/shortcuts`.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| No ✓ button | Reload the page after installing or updating. The button only shows when the box has text (or 20+ characters in single-line boxes). Check that *Show the blue ✓ button* is on in settings. |
+| No bar or red lines | Reload the page after installing or updating. The bar only shows when the box has text (20+ characters in single-line boxes). Check both are on in settings. |
+| A correct word is underlined | Click **Ignore**. You can edit the list in settings. |
+| A wrong sentence isn't underlined | The offline checker knows common mistakes, not sentence structure. Use **Rewrite** for that. |
+| *"has reached its free limit for today"* | Another model answered instead. If none could, add a Groq key or try again tomorrow. |
 | *"Fix Grammar was updated. Reload this page"* | The extension was reloaded; refresh the tab. |
-| Replace only copied the text | That site blocked direct editing. Press **Ctrl+V** to paste. |
-| *Make professional* or a tone only fixed mistakes | Gemini was unavailable and the backup checker was used. It can fix mistakes but can't rewrite. The note under the text says why. Try again in a moment, or check your key in settings. |
-| Doesn't work on some pages | Chrome doesn't allow extensions on `chrome://` pages, the Chrome Web Store or some protected sites. |
-| Slow, or "took too long" | Click **Test speed** in settings. Flash-Lite normally answers in about 1 second. |
+| Replace only copied the text | That site blocked direct editing. Select your old message and press **Ctrl+V**. |
+| Doesn't work on some pages | Chrome doesn't allow extensions on `chrome://` pages, the Chrome Web Store or some protected sites. Google Docs draws its own text, so it isn't supported either. |
 
 ## Privacy
 
-- Text is only sent when **you** click the ✓, use the right-click menu or press the shortcut.
-- It goes only to **Google Gemini**, or to **LanguageTool** as a backup, to be corrected. Nothing
-  else is read, stored or shared.
-- Your API key stays in this browser's extension storage.
-- On Gemini's free tier, Google may use submitted text to improve its products.
+- Checking for red lines happens on your computer.
+- Text is sent to **Google Gemini** or **Groq** only when **you** use Rewrite. If the first one is
+  slow, both may receive it.
+- Your keys and settings stay in this browser's extension storage.
+- On Gemini's free tier, Google may use submitted text to improve its products. Leave out
+  passwords and secrets.
 
 ## What's new
 
 | Version | Changes |
 |---|---|
+| **2.0.0** | Red lines while typing, checked offline. New **Rewrite** with Natural and Professional versions, your own requests, and Banglish support. Moved to Gemini Helium with Groq as backup; text appears as it's written. The floating button became a bar that follows the text box. LanguageTool is no longer used. |
 | **1.1.0** | **Change tone** with **Friendlier** and **Shorter**. Default option can be any of the four. |
 | **1.0.0** | First release: floating ✓ button, right-click menu, Alt+G, Fix mistakes and Make professional, highlighted changes, undo support, Gmail quote protection, Gemini with LanguageTool backup. |
 
 ## How it works (for developers)
 
 - **Stack:** plain JavaScript, Chrome Manifest V3, no frameworks and no build step.
-- **`extension/background.js`** is the service worker. It calls the engines in order and handles the
-  context menu and the shortcut:
-  1. `gemini-flash-lite-latest` with `thinkingLevel: minimal`: fast.
-  2. `gemini-flash-latest` with `thinkingLevel: low`: a smarter backup.
-  3. LanguageTool public API: no key, fixes mistakes only.
-- **`extension/lib/prompts.js`** holds the instructions for each option (`FIX`, `PROFESSIONAL`,
-  `FRIENDLY`, `SHORTER`). To tune how a tone sounds, edit its entry in `TASKS`. To add a new tone,
-  add it to `TASKS`, `MODES` and `TONES`, then add a button in the `.tones` row in `content.js`.
-- **`extension/content.js`** adds the ✓ button and the card inside a closed shadow root, so page
-  styles can't interfere. Replace works like this:
-  - **Textareas and inputs:** `execCommand('insertText')`, which keeps undo and works with React.
-  - **Rich editors:** dispatches a synthetic `paste` first, for Lexical, Draft.js, ProseMirror
-    and similar editors. If the page doesn't handle the paste, it falls back to
-    `execCommand('insertText')`.
-  - **Gmail:** the selection is tightened onto text nodes so replaced lines don't merge into the
-    quoted-reply block.
-  - **If both fail:** the fix is copied to the clipboard.
-- **`extension/lib/`** also holds the word-level diff used for highlighting, output cleanup and
-  LanguageTool fix application. These are shared with the tests.
+- **`extension/background.js`** is the service worker (an ES module). It runs the AI requests and
+  the offline checker, and handles the context menu and the shortcut.
+- **`extension/lib/engines.js`** lists the models and streams their answers. If the first model
+  fails, or hasn't written anything after 5 seconds, the next one starts too and the first to
+  write wins. A model that hit its limit is skipped for a while.
+- **`extension/lib/prompts.js`** holds the instructions for the AI. To tune how a version sounds,
+  edit `VERSIONS` or `REWRITE`. Both versions come from one request, to save quota.
+- **`extension/lib/lints.js`** decides which mistakes are worth a red line: rules that are off
+  (`RULES_OFF`), and work words that are never underlined (`KNOWN_WORDS`).
+- **`extension/vendor/harper/`** is [Harper](https://writewithharper.com), the offline grammar
+  checker by Automattic (Apache-2.0), compiled to WebAssembly.
+- **`extension/page/`** runs in the web page:
+  - `ui.js`: markup and styles, inside a closed shadow root so page styles can't interfere.
+  - `content.js`: follows the text box and runs the bar and the card. It checks the box's position
+    on every frame while it has focus, because sites move their boxes without any event.
+  - `underlines.js`: the red lines. Rich editors use the CSS Custom Highlight API, so the page's
+    own text isn't touched. Textareas get an invisible copy of the text laid exactly on top.
+  - `editing.js`: reads the message and writes changes back. Textareas use
+    `execCommand('insertText')`, which keeps undo and works with React. Rich editors get a
+    synthetic `paste` first (Lexical, Draft.js, ProseMirror), then `insertText`. If both fail, the
+    text is copied to the clipboard.
 - **Tests:** `node --test "tests/*.test.js"`. `tools/harness.html` is a manual test page that
-  imitates the Chrome APIs and fakes the engine, so the UI can be tested offline. Serve the repo
-  root with any static server and open `/tools/harness.html`.
+  imitates the Chrome APIs and fakes the AI, so the UI can be tried offline. Serve the repo root
+  with any static server and open `/tools/harness.html`.
 - **Icons:** `python tools/make_icons.py extension/icons` (needs Pillow).
 - **Releases:** every push to `main` runs the tests and publishes `fix-grammar-extension.zip` as
   the **latest** release. Bump `version` in `extension/manifest.json` for each user-facing change.

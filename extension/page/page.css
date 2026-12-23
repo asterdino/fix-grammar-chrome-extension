@@ -1,0 +1,5 @@
+/* The red line under mistakes in rich text boxes. It is drawn by the browser over the text, so
+   nothing in the page's own text box is changed. */
+::highlight(fix-grammar) {
+  text-decoration: underline 2px #e5484d;
+}

@@ -6,6 +6,7 @@
   <title>Fix Grammar settings</title>
   <link rel="icon" href="icons/icon32.png">
   <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="page/page.css">
 </head>
 <body>
   <main>
@@ -13,75 +14,88 @@
       <img src="icons/icon128.png" alt="" width="56" height="56">
       <div>
         <h1>Fix Grammar</h1>
-        <p class="sub">Fix your English, or make a whole message professional, in any text box.</p>
+        <p class="sub">Underlines mistakes as you type, and rewrites rough English into a message you'd be happy to send.</p>
       </div>
     </header>
 
     <section>
-      <h2><span class="num">1</span> Your free Google Gemini key</h2>
-      <p>Click <b>Get free key</b>, sign in with your Google account and click <b>Create API key</b>.
-        Copy the key, paste it below and click <b>Save &amp; test</b>. No card needed.</p>
-      <div class="row">
-        <a class="button secondary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get free key ↗</a>
+      <h2>Free keys for Rewrite</h2>
+      <p>The red underlines work without a key. <b>Rewrite</b> needs at least the Gemini one. Both are free and need no card.</p>
+
+      <div class="key" data-provider="gemini">
+        <h3>Google Gemini <span class="tag">needed</span></h3>
+        <p>Writes the best English. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free Gemini key</a>, then paste it here.</p>
+        <div class="row">
+          <input type="password" aria-label="Gemini API key" placeholder="Paste your Gemini key" autocomplete="off" spellcheck="false">
+          <button class="show secondary" type="button">Show</button>
+          <button class="save" type="button">Save and test</button>
+        </div>
+        <p class="status" role="status" hidden></p>
       </div>
-      <div class="row">
-        <input id="apiKey" type="password" placeholder="Paste your API key here" autocomplete="off" spellcheck="false">
-        <button id="toggleKey" class="secondary" type="button">Show</button>
+
+      <div class="key" data-provider="groq">
+        <h3>Groq <span class="tag">recommended</span></h3>
+        <p>Takes over when Gemini's free limit for the day is used up, or when it's slow. It adds 100 rewrites a day.
+          <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Get a free Groq key</a>, then paste it here.</p>
+        <div class="row">
+          <input type="password" aria-label="Groq API key" placeholder="Paste your Groq key" autocomplete="off" spellcheck="false">
+          <button class="show secondary" type="button">Show</button>
+          <button class="save" type="button">Save and test</button>
+        </div>
+        <p class="status" role="status" hidden></p>
       </div>
-      <div class="row">
-        <button id="saveKey" type="button">Save &amp; test</button>
-        <button id="speedTest" class="secondary" type="button">Test speed</button>
-      </div>
-      <p id="keyStatus" class="status" hidden></p>
-      <pre id="speedResult" class="status mono" hidden></pre>
     </section>
 
     <section>
-      <h2><span class="num">2</span> Preferences</h2>
+      <h2>Try it</h2>
+      <p>Click in the box. Point at a red line to fix one word, or click <b>Rewrite</b> above the box for the whole message.</p>
+      <div class="tryWrap">
+        <textarea id="tryBox" rows="5" aria-label="Try it">hello brother, i am check your website today and i see there have many problem in the home page. the speed is very slow and contact form not working since many days. if you want i can fix all this things within 3 days, my price will be 150 dollar.</textarea>
+      </div>
+      <div class="row">
+        <button id="compare" class="secondary" type="button">Compare the models with this text</button>
+      </div>
+      <div id="compareResult" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>Preferences</h2>
       <fieldset>
         <legend>English style</legend>
         <label><input type="radio" name="english" value="US"> American (color)</label>
         <label><input type="radio" name="english" value="UK"> British (colour)</label>
       </fieldset>
-      <fieldset>
-        <legend>Default mode</legend>
-        <label><input type="radio" name="mode" value="FIX"> Fix mistakes (keeps your wording)</label>
-        <label><input type="radio" name="mode" value="PROFESSIONAL"> Make professional</label>
-        <label><input type="radio" name="mode" value="FRIENDLY"> Change tone: Friendlier</label>
-        <label><input type="radio" name="mode" value="SHORTER"> Change tone: Shorter</label>
-      </fieldset>
-      <p class="hint">The card remembers the last option you used, so this changes as you switch.</p>
-      <label class="check"><input id="showButton" type="checkbox"> Show the blue ✓ button in text boxes</label>
-      <p class="hint">Turned off? You can still use right-click → <b>Fix Grammar</b> or <kbd>Alt</kbd>+<kbd>G</kbd>.</p>
+      <label class="check"><input id="underline" type="checkbox"> Underline mistakes while typing</label>
+      <label class="check"><input id="showButton" type="checkbox"> Show the bar above text boxes</label>
+      <p class="hint">Without the bar, use right-click → <b>Rewrite with Fix Grammar</b> or <kbd>Alt</kbd>+<kbd>G</kbd>.</p>
+      <label class="block" for="ignoredWords">Words that are never underlined</label>
+      <textarea id="ignoredWords" class="small" rows="3" spellcheck="false" placeholder="One per line. Clicking Ignore on a word adds it here."></textarea>
     </section>
 
     <section>
-      <h2><span class="num">3</span> Try it</h2>
-      <p>Click in the box below. A blue ✓ appears in its corner. Click it, check the highlighted
-        changes, then click <b>Replace</b>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</p>
-      <textarea id="tryBox" rows="4">hi john, i has send you the invoice yesterday. please let me know if their is any issue, i will happy to help.
-
-best regards</textarea>
-    </section>
-
-    <section>
-      <h2>How to use it anywhere</h2>
+      <h2>How to use it</h2>
       <ul>
-        <li><b>Floating button:</b> click in any text box (Gmail, Facebook, LinkedIn, WhatsApp Web…) and click the blue ✓ in its corner. It fixes the selected text, or the whole message if nothing is selected.</li>
-        <li><b>Right-click:</b> select text, right-click, then click <b>Fix Grammar</b>.</li>
-        <li><b>Keyboard:</b> press <kbd>Alt</kbd>+<kbd>G</kbd>. Change it at <code>chrome://extensions/shortcuts</code>.</li>
-        <li>In the card: choose <b>Fix mistakes</b>, <b>Make professional</b>, or <b>Change tone</b> → <b>Friendlier</b> / <b>Shorter</b>. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> replaces, <kbd>Esc</kbd> closes. You can also edit the result before replacing.</li>
-        <li>Gmail replies: quoted earlier emails are left untouched when fixing the whole message.</li>
+        <li><b>Red line:</b> point at it and click the right word. This happens on your computer and has no limit.</li>
+        <li><b>Rewrite:</b> click it in the bar, press <kbd>Alt</kbd>+<kbd>G</kbd>, or right-click. You get a <b>Natural</b> and a <b>Professional</b> version. <b>Fix only</b> keeps your wording.</li>
+        <li><b>Not quite right?</b> Type how it should sound, in English, Bangla or Banglish, and press <kbd>Enter</kbd>. Or click <b>Another version</b>.</li>
+        <li><b>Banglish works too:</b> write the message in Banglish or Bangla and Rewrite turns it into English.</li>
+        <li><b>Only a part:</b> select it first. In Gmail, quoted earlier emails are left alone.</li>
+        <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> replaces, <kbd>Esc</kbd> closes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings your old text back. The shortcut can be changed at <code>chrome://extensions/shortcuts</code>.</li>
       </ul>
-      <p class="hint">Privacy: text is only sent when you click the ✓ (or use the menu or shortcut), and only to Google Gemini or LanguageTool to be corrected. Your key stays in this browser. On Gemini's free tier, Google may use submitted text to improve its products.</p>
+      <p class="hint">Privacy: checking for red lines never leaves your computer. Text is sent to Google Gemini or Groq only when you use Rewrite. On Gemini's free tier, Google may use it to improve its products, so leave out passwords and secrets. Your keys stay in this browser.</p>
     </section>
 
     <footer id="version"></footer>
   </main>
 
   <script src="options.js"></script>
-  <!-- The same in-page script used on websites, so "Try it" works exactly like the real thing. -->
+  <!-- The same in-page scripts used on websites, so "Try it" works exactly like the real thing. -->
   <script src="lib/textdiff.js"></script>
-  <script src="content.js"></script>
+  <script src="lib/lints.js"></script>
+  <script src="lib/textmap.js"></script>
+  <script src="page/ui.js"></script>
+  <script src="page/editing.js"></script>
+  <script src="page/underlines.js"></script>
+  <script src="page/content.js"></script>
 </body>
 </html>

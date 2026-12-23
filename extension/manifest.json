@@ -2,9 +2,10 @@
   "manifest_version": 3,
   "name": "Fix Grammar",
   "short_name": "Fix Grammar",
-  "version": "1.1.0",
-  "description": "Fix grammar, make a message professional, or make it friendlier or shorter, in any text box. By Asterdino.",
+  "version": "2.0.0",
+  "description": "Underlines mistakes as you type and rewrites rough English into natural or professional messages. By Asterdino.",
   "author": "Asterdino",
+  "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -20,17 +21,30 @@
   },
   "options_page": "options.html",
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
   "permissions": ["storage", "contextMenus", "clipboardWrite"],
   "host_permissions": [
     "https://generativelanguage.googleapis.com/*",
-    "https://api.languagetool.org/*"
+    "https://api.groq.com/*"
   ],
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["lib/textdiff.js", "content.js"],
+      "js": [
+        "lib/textdiff.js",
+        "lib/lints.js",
+        "lib/textmap.js",
+        "page/ui.js",
+        "page/editing.js",
+        "page/underlines.js",
+        "page/content.js"
+      ],
+      "css": ["page/page.css"],
       "all_frames": true,
       "match_about_blank": true,
       "match_origin_as_fallback": true,
@@ -43,7 +57,7 @@
         "default": "Alt+G",
         "mac": "Alt+G"
       },
-      "description": "Fix the selected text, or the whole text box"
+      "description": "Rewrite the selected text, or the whole text box"
     }
   }
 }

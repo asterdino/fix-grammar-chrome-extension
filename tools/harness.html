@@ -3,49 +3,73 @@
 <head>
 <meta charset="utf-8">
 <title>Fix Grammar test harness</title>
+<link rel="stylesheet" href="../extension/page/page.css">
 <style>
-  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px 300px; }
   textarea, .editor { width: 100%; min-height: 110px; border: 1px solid #bbb; border-radius: 8px; padding: 10px; font: inherit; box-sizing: border-box; }
   .editor { outline: none; }
   .gmail_quote { color: #777; border-left: 2px solid #ccc; padding-left: 8px; }
-  h2 { font-size: 16px; margin-top: 28px; }
+  h2 { font-size: 16px; margin: 48px 0 40px; }
 </style>
 <script>
-  // Minimal stand-in for the Chrome extension APIs used by content.js.
-  // "correct" fakes Gemini with a few fixed replacements so the UI can be exercised offline.
-  const store = { showButton: true, mode: "FIX" };
+  // Minimal stand-in for the Chrome extension APIs used by the page scripts. The AI and the
+  // offline checker are faked with a few fixed answers, so the UI can be tried without a key.
+  const store = { showButton: true, underline: true, version: "natural", ignoredWords: [] };
   window.__calls = [];
-  function fakeCorrect(text, mode) {
-    let t = text
-      .replace(/\bi has send\b/g, "I sent")
-      .replace(/\btheir is\b/g, "there is")
-      .replace(/\bi will happy\b/g, "I will be happy")
-      .replace(/^hi john/gm, "Hi John")
-      .replace(/(^|\. )please/g, (m, p) => p + "Please")
-      .replace(/^best regards/gm, "Best regards");
-    if (mode === "PROFESSIONAL") t = t.replace(/^Hi John/m, "Dear John");
-    if (mode === "FRIENDLY") t = t.replace(/^Hi John,/m, "Hey John, hope you're well!");
-    if (mode === "SHORTER") t = "Hi John, I sent the invoice yesterday. Let me know of any issues.\n\nBest regards";
-    return t;
+  const FIXES = [["i", "I"], ["has", "have"], ["their", "there"], ["send", "sent"]];
+
+  function fakeLints(text) {
+    const lints = [];
+    for (const m of text.matchAll(/[\p{L}']+/gu)) {
+      const fix = FIXES.find(([bad]) => bad === m[0]);
+      if (fix) lints.push({ start: m.index, end: m.index + m[0].length, word: m[0], kind: "Grammar", message: `Did you mean "${fix[1]}"?`, fixes: [fix[1]] });
+    }
+    return lints;
+  }
+  function fakeAnswer({ kind, text, request, preset, avoid }) {
+    if (kind === "fix") return { fixed: text.replace(/[\p{L}']+/gu, (w) => (FIXES.find(([bad]) => bad === w) || [, w])[1]) };
+    const extra = [request && `Request: ${request}.`, preset && `Preset: ${preset}.`, avoid.length && `Avoiding ${avoid.length}.`].filter(Boolean).join(" ");
+    return {
+      natural: `Hi John, I sent you the invoice yesterday. Let me know if anything looks off, and I'll be happy to help. ${extra}`.trim(),
+      professional: `Hello John,\n\nI sent the invoice yesterday. Please let me know if you notice any issues. ${extra}`.trim(),
+    };
+  }
+  function fakePort() {
+    const onMessage = [];
+    let open = true;
+    const emit = (m) => open && onMessage.forEach((fn) => fn(m));
+    return {
+      onMessage: { addListener: (fn) => onMessage.push(fn) },
+      onDisconnect: { addListener() {} },
+      disconnect: () => (open = false),
+      async postMessage(msg) {
+        window.__calls.push(msg);
+        const versions = fakeAnswer(msg);
+        const partial = {};
+        await new Promise((r) => setTimeout(r, 400));
+        for (const [id, text] of Object.entries(versions)) {
+          for (let i = 0; i <= text.length && open; i += 6) {
+            partial[id] = text.slice(0, i);
+            const ready = Object.keys(partial).filter((k) => k !== id);
+            emit({ type: "partial", versions: { ...partial }, ready, engine: "Fake model" });
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          partial[id] = text;
+        }
+        emit({ type: "done", versions, engine: "Fake model", note: "" });
+      },
+    };
   }
   window.chrome = {
     runtime: {
       id: "test",
-      getManifest: () => ({ version: "test" }),
       onMessage: { addListener: (fn) => (window.__onMessage = fn) },
-      sendMessage: async (msg) => {
-        window.__calls.push(msg);
-        await new Promise((r) => setTimeout(r, 300));
-        if (msg.type === "correct") return { ok: true, text: fakeCorrect(msg.text, msg.mode), engine: "Fake engine" };
-        return { ok: false, error: "not supported in harness" };
-      },
+      connect: fakePort,
+      sendMessage: async (msg) => (msg.type === "lint" ? { ok: true, lints: fakeLints(msg.text) } : { ok: false }),
     },
     storage: {
-      local: {
-        get: async (d) => ({ ...d, ...store }),
-        set: async (o) => Object.assign(store, o),
-      },
-      onChanged: { addListener: () => {} },
+      local: { get: async (d) => ({ ...d, ...store }), set: async (o) => Object.assign(store, o) },
+      onChanged: { addListener() {} },
     },
   };
 </script>
@@ -67,12 +91,15 @@ best regards</textarea>
     // Simulates a framework editor: it intercepts paste and inserts the text itself.
     document.getElementById("lex").addEventListener("paste", (e) => {
       e.preventDefault();
-      const text = e.clipboardData.getData("text/plain");
-      window.__lexPasted = text;
-      document.execCommand("insertText", false, text);
+      document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
     });
   </script>
   <script src="../extension/lib/textdiff.js"></script>
-  <script src="../extension/content.js"></script>
+  <script src="../extension/lib/lints.js"></script>
+  <script src="../extension/lib/textmap.js"></script>
+  <script src="../extension/page/ui.js"></script>
+  <script src="../extension/page/editing.js"></script>
+  <script src="../extension/page/underlines.js"></script>
+  <script src="../extension/page/content.js"></script>
 </body>
 </html>

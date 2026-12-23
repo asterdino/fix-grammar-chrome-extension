@@ -27,7 +27,9 @@ jobs:
 
       - name: Check scripts and manifest
         run: |
-          for f in extension/*.js extension/lib/*.js; do node --check "$f"; done
+          for f in extension/options.js extension/lib/*.js extension/page/*.js; do node --check "$f"; done
+          cp extension/background.js "$RUNNER_TEMP/background.mjs" # an ES module, so check it as one
+          node --check "$RUNNER_TEMP/background.mjs"
           node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json','utf8'))"
 
       - name: Package the extension
